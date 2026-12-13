@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAK4451 - Renk Kalite Kontrol & Sapma Analizi (Senaryo D)</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --primary: #2563eb;
+            --ok: #16a34a;
+            --nok: #dc2626;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+        header {
+            background: var(--card);
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+        header p {
+            margin: 4px 0 0;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        .api-box {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        input[type="password"], input[type="number"] {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        input[type="password"] { width: 260px; }
+        input[type="number"] { width: 70px; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 850px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #e2e8f0; color: var(--text); }
+        .btn-secondary:hover { background: #cbd5e1; }
+        .btn-ai { background: #7c3aed; color: white; width: 100%; margin-top: 10px; }
+        .btn-ai:hover { background: #6d28d9; }
+        .btn-ai:disabled { background: #cbd5e1; cursor: not-allowed; }
+        
+        .step-guide {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            min-height: 380px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        canvas {
+            max-width: 100%;
+            max-height: 550px;
+            cursor: crosshair;
+            display: none;
+        }
+        .swatch-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .swatch-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .color-preview {
+            width: 100%;
+            height: 36px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            margin-bottom: 6px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .swatch-title { font-size: 0.8rem; font-weight: 600; color: #64748b; }
+        .swatch-val { font-size: 0.78rem; font-family: monospace; margin-top: 3px; }
+        
+        .result-banner {
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            background: #f1f5f9;
+        }
+        .result-banner.ok { background: #dcfce7; color: var(--ok); border: 2px solid var(--ok); }
+        .result-banner.nok { background: #fee2e2; color: var(--nok); border: 2px solid var(--nok); }
+        .decision-text { font-size: 2rem; font-weight: 800; letter-spacing: 1px; }
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .metric-card {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .metric-label { font-size: 0.8rem; color: #64748b; }
+        .metric-value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+        .ai-box {
+            background: #faf5ff;
+            border: 1px solid #e9d5ff;
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>MAK4451 · Renk Kalite Kontrol Sistemi (Senaryo D)</h1>
+            <p>Beyaz Kalibrasyonu + RGB → CIELAB Dönüşümü + ΔE Sapma Ölçümü + Gemini AI İkinci Görüş</p>
+        </div>
+        <div class="api-box">
+            <label for="apiKey" style="font-size:0.85rem; font-weight:600;">Gemini API Key:</label>
+            <input type="password" id="apiKey" placeholder="AIzaSy... anahtarınızı yapıştırın">
+        </div>
+    </header>
+
+    <div class="grid">
+        <!-- Sol Panel: Görüntü ve Nokta Seçimi -->
+        <div class="card">
+            <div class="controls">
+                <input type="file" id="imageInput" accept="image/*" style="display:none;">
+                <button class="btn-primary" onclick="document.getElementById('imageInput').click()">📁 Fotoğraf Yükle</button>
+                <button class="btn-secondary" onclick="resetPoints()">🔄 Seçimleri Sıfırla</button>
+                <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+                    <label for="threshold" style="font-size:0.85rem; font-weight:600;">ΔE Eşik Değeri:</label>
+                    <input type="number" id="threshold" value="12" min="1" max="100" step="0.5" onchange="recalculate()">
+                </div>
+            </div>
+
+            <div class="step-guide" id="guideText">
+                1️⃣ Başlamak için <strong>"Fotoğraf Yükle"</strong> butonuna tıklayıp test fotoğrafınızı seçin.
+            </div>
+
+            <div class="canvas-wrapper">
+                <span id="placeholderText" style="color:#94a3b8;">Fotoğraf bekleniyor...</span>
+                <canvas id="canvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Sağ Panel: Ölçüm ve Sonuçlar -->
+        <div class="card">
+            <h3 style="margin-top:0; font-size:1.1rem;">📊 Ölçüm ve Kalibrasyon Paneli</h3>
+            
+            <div class="swatch-row">
+                <div class="swatch-box">
+                    <div class="color-preview" id="prevWhite"></div>
+                    <div class="swatch-title">1. Beyaz Kâğıt</div>
+                    <div class="swatch-val" id="valWhite">Seçilmedi</div>
+                </div>
+                <div class="swatch-box">
+                    <div class="color-preview" id="prevRef"></div>
+                    <div class="swatch-title">2. Referans Renk</div>
+                    <div class="swatch-val" id="valRef">Seçilmedi</div>
+                </div>
+                <div class="swatch-box">
+                    <div class="color-preview" id="prevTest"></div>
+                    <div class="swatch-title">3. Test Örneği</div>
+                    <div class="swatch-val" id="valTest">Seçilmedi</div>
+                </div>
+            </div>
+
+            <div class="result-banner" id="resultBanner">
+                <div style="font-size:0.85rem; font-weight:600; margin-bottom:4px;">KALİTE KONTROL KARARI</div>
+                <div class="decision-text" id="decisionText">BEKLENİYOR</div>
+                <div id="decisionSub" style="font-size:0.85rem; margin-top:4px;">3 noktayı seçtikten sonra otomatik hesaplanır</div>
+            </div>
+
+            <div class="metric-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Renk Farkı (ΔE76)</div>
+                    <div class="metric-value" id="deltaEVal">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Sapma Sınıfı</div>
+                    <div class="metric-value" id="classVal">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Referans CIELAB (L*, a*, b*)</div>
+                    <div class="metric-value" style="font-size:0.9rem;" id="labRefVal">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Test CIELAB (L*, a*, b*)</div>
+                    <div class="metric-value" style="font-size:0.9rem;" id="labTestVal">-</div>
+                </div>
+            </div>
+
+            <button class="btn-ai" id="aiBtn" onclick="askGemini()" disabled>🤖 Gemini API ile İkinci Görüş Al</button>
+
+            <div class="ai-box" id="aiResponseBox" style="display:none;">
+                <strong>✨ Gemini Yapay Zekâ Değerlendirmesi:</strong>
+                <div id="aiResponseText" style="margin-top:6px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let loadedImg = null;
+    let base64Image = "";
+    let points = []; // [{type: 'white'|'ref'|'test', x, y, rawRGB}]
+    let lastAnalysis = null;
+
+    document.getElementById('imageInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            base64Image = event.target.result.split(',')[1];
+            const img = new Image();
+            img.onload = function() {
+                loadedImg = img;
+                canvas.width = img.width;
+                canvas.height = img.height;
+                canvas.style.display = 'block';
+                document.getElementById('placeholderText').style.display = 'none';
+                resetPoints();
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    function resetPoints() {
+        points = [];
+        lastAnalysis = null;
+        if (loadedImg) {
+            ctx.drawImage(loadedImg, 0, 0);
+            updateGuide(1);
+        }
+        ['White', 'Ref', 'Test'].forEach(k => {
+            document.getElementById('prev' + k).style.background = '#e2e8f0';
+            document.getElementById('val' + k).innerText = 'Seçilmedi';
+        });
+        const banner = document.getElementById('resultBanner');
+        banner.className = 'result-banner';
+        document.getElementById('decisionText').innerText = 'BEKLENİYOR';
+        document.getElementById('decisionSub').innerText = '3 noktayı seçtikten sonra otomatik hesaplanır';
+        document.getElementById('deltaEVal').innerText = '-';
+        document.getElementById('classVal').innerText = '-';
+        document.getElementById('labRefVal').innerText = '-';
+        document.getElementById('labTestVal').innerText = '-';
+        document.getElementById('aiBtn').disabled = true;
+        document.getElementById('aiResponseBox').style.display = 'none';
+    }
+
+    function updateGuide(step) {
+        const g = document.getElementById('guideText');
+        if (step === 1) g.innerHTML = '1️⃣ Fotoğraftaki <strong>BEYAZ A4 KÂĞIT</strong> üzerinde boş bir noktaya tıklayın (Işık kalibrasyonu).';
+        else if (step === 2) g.innerHTML = '2️⃣ Sol üst köşedeki <strong>REFERANS (Sarı)</strong> ayracın üzerine tıklayın.';
+        else if (step === 3) g.innerHTML = '3️⃣ Ortadaki <strong>TEST ÖRNEĞİ</strong> ayracın üzerine tıklayın.';
+        else g.innerHTML = '✅ Tüm noktalar seçildi! Sonuçlar hesaplandı. İsterseniz sağdan Gemini AI yorumu alabilirsiniz.';
+    }
+
+    canvas.addEventListener('click', function(e) {
+        if (!loadedImg || points.length >= 3) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = Math.round((e.clientX - rect.left) * scaleX);
+        const y = Math.round((e.clientY - rect.top) * scaleY);
+
+        // 11x11 piksel komşuluk ortalaması (gürültüyü azaltmak için)
+        const rawRGB = getAverageRGB(x, y, 5);
+        const types = ['white', 'ref', 'test'];
+        const labels = ['1. Beyaz', '2. Ref', '3. Test'];
+        const currentType = types[points.length];
+
+        points.push({ type: currentType, x, y, rawRGB });
+        drawMarkers();
+        updateGuide(points.length + 1);
+
+        if (points.length === 3) {
+            recalculate();
+        }
+    });
+
+    function getAverageRGB(cx, cy, radius) {
+        let r = 0, g = 0, b = 0, count = 0;
+        const startX = Math.max(0, cx - radius);
+        const startY = Math.max(0, cy - radius);
+        const w = Math.min(canvas.width - startX, radius * 2 + 1);
+        const h = Math.min(canvas.height - startY, radius * 2 + 1);
+
+        const data = ctx.getImageData(startX, startY, w, h).data;
+        for (let i = 0; i < data.length; i += 4) {
+            r += data[i];
+            g += data[i + 1];
+            b += data[i + 2];
+            count++;
+        }
+        return [Math.round(r / count), Math.round(g / count), Math.round(b / count)];
+    }
+
+    function drawMarkers() {
+        ctx.drawImage(loadedImg, 0, 0);
+        const markerColors = ['#3b82f6', '#eab308', '#ef4444'];
+        const markerNames = ['1. BEYAZ', '2. REFERANS', '3. TEST'];
+
+        points.forEach((pt, idx) => {
+            const r = Math.max(18, Math.round(canvas.width * 0.015));
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, r, 0, 2 * Math.PI);
+            ctx.lineWidth = Math.max(4, Math.round(canvas.width * 0.004));
+            ctx.strokeStyle = markerColors[idx];
+            ctx.stroke();
+
+            ctx.font = `bold ${Math.max(20, Math.round(canvas.width * 0.022))}px sans-serif`;
+            ctx.fillStyle = markerColors[idx];
+            ctx.fillText(markerNames[idx], pt.x + r + 8, pt.y + 8);
+        });
+    }
+
+    // Beyaz dengesi düzeltmesi (Von Kries / White Patch)
+    function applyWhiteBalance(rgb, whiteRGB) {
+        return rgb.map((val, i) => {
+            const scale = 255 / Math.max(1, whiteRGB[i]);
+            return Math.min(255, Math.max(0, Math.round(val * scale)));
+        });
+    }
+
+    // sRGB -> CIELAB (D65) dönüşümü
+    function rgbToLab(rgb) {
+        let [r, g, b] = rgb.map(v => {
+            v /= 255;
+            return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92;
+        });
+
+        let x = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047;
+        let y = (r * 0.2126 + g * 0.7152 + b * 0.0722) / 1.00000;
+        let z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883;
+
+        [x, y, z] = [x, y, z].map(v => v > 0.008856 ? Math.cbrt(v) : (7.787 * v) + 16 / 116);
+
+        return [
+            +(116 * y - 16).toFixed(2),
+            +(500 * (x - y)).toFixed(2),
+            +(200 * (y - z)).toFixed(2)
+        ];
+    }
+
+    function recalculate() {
+        if (points.length < 3) return;
+
+        const wRaw = points[0].rawRGB;
+        const refCal = applyWhiteBalance(points[1].rawRGB, wRaw);
+        const testCal = applyWhiteBalance(points[2].rawRGB, wRaw);
+
+        document.getElementById('prevWhite').style.background = `rgb(${wRaw.join(',')})`;
+        document.getElementById('valWhite').innerText = `RGB(${wRaw.join(',')})`;
+
+        document.getElementById('prevRef').style.background = `rgb(${refCal.join(',')})`;
+        document.getElementById('valRef').innerText = `RGB(${refCal.join(',')})`;
+
+        document.getElementById('prevTest').style.background = `rgb(${testCal.join(',')})`;
+        document.getElementById('valTest').innerText = `RGB(${testCal.join(',')})`;
+
+        const labRef = rgbToLab(refCal);
+        const labTest = rgbToLab(testCal);
+
+        const deltaE = Math.sqrt(
+            Math.pow(labTest[0] - labRef[0], 2) +
+            Math.pow(labTest[1] - labRef[1], 2) +
+            Math.pow(labTest[2] - labRef[2], 2)
+        ).toFixed(2);
+
+        const threshold = parseFloat(document.getElementById('threshold').value) || 12;
+        const isOK = parseFloat(deltaE) <= threshold;
+
+        let deviationClass = "";
+        if (deltaE < 3) deviationClass = "Algılanamaz Fark";
+        else if (deltaE <= threshold) deviationClass = "Kabul Edilebilir Tolerans";
+        else if (deltaE <= 35) deviationClass = "Belirgin Ton Sapması";
+        else deviationClass = "Farklı Renk / Kritik Hata";
+
+        const banner = document.getElementById('resultBanner');
+        banner.className = 'result-banner ' + (isOK ? 'ok' : 'nok');
+        document.getElementById('decisionText').innerText = isOK ? 'OK (UYGUN)' : 'NOK (HATALI)';
+        document.getElementById('decisionSub').innerText = `Ölçülen ΔE: ${deltaE} (Eşik: ≤ ${threshold})`;
+
+        document.getElementById('deltaEVal').innerText = deltaE;
+        document.getElementById('classVal').innerText = deviationClass;
+        document.getElementById('labRefVal').innerText = `${labRef[0]}, ${labRef[1]}, ${labRef[2]}`;
+        document.getElementById('labTestVal').innerText = `${labTest[0]}, ${labTest[1]}, ${labTest[2]}`;
+
+        document.getElementById('aiBtn').disabled = false;
+        lastAnalysis = { refCal, testCal, labRef, labTest, deltaE, threshold, decision: isOK ? 'OK' : 'NOK' };
+    }
+
+    async function askGemini() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        if (!apiKey) {
+            alert("Lütfen önce sağ üst kutuya Gemini API anahtarınızı yapıştırın.");
+            return;
+        }
+        if (!lastAnalysis || !base64Image) return;
+
+        const btn = document.getElementById('aiBtn');
+        const box = document.getElementById('aiResponseBox');
+        const out = document.getElementById('aiResponseText');
+
+        btn.disabled = true;
+        btn.innerText = "⏳ Gemini analiz ediyor...";
+        box.style.display = 'block';
+        out.innerText = "Görüntü yapay zekâya gönderildi, yanıt bekleniyor...";
+
+        const prompt = `Sen endüstriyel kalite kontrol uzmanısın. Bu fotoğrafta beyaz A4 kâğıdı üzerinde sol üst köşede REFERANS renkli bir ayraç ve orta/alt kısımda TEST edilen bir ayraç bulunuyor.
+Klasik görüntü işleme ölçümümüz:
+- Kalibre Referans RGB: (${lastAnalysis.refCal.join(', ')})
+- Kalibre Test RGB: (${lastAnalysis.testCal.join(', ')})
+- Hesaplanan renk farkı (ΔE): ${lastAnalysis.deltaE} (Eşik: ${lastAnalysis.threshold})
+- Sistem Kararı: ${lastAnalysis.decision}
+
+Lütfen fotoğrafa bakarak:
+1. Referans ayracın rengini ve test ayracının rengini isimlendir.
+2. İki renk arasında gözle görülür bir ton/renk sapması olup olmadığını değerlendir.
+3. Kendi kararını (OK veya NOK) belirterek klasik görüntü işleme sonucuyla uyumlu olup olmadığını kısaca 3-4 cümlede özetle.`;
+
+        try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [
+                            { text: prompt },
+                            { inline_data: { mime_type: "image/jpeg", data: base64Image } }
+                        ]
+                    }]
+                })
+            });
+
+            const data = await response.json();
+            if (data.error) {
+                out.innerHTML = `<span style="color:#dc2626;">API Hatası: ${data.error.message}</span>`;
+            } else {
+                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Yanıt alınamadı.";
+                out.innerText = reply;
+            }
+        } catch (err) {
+            out.innerHTML = `<span style="color:#dc2626;">Bağlantı Hatası: ${err.message}</span>`;
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "🤖 Gemini API ile İkinci Görüş Al";
+        }
+    }
+</script>
+
+</body>
+</html>
